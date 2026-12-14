@@ -19,6 +19,16 @@
       "author": "kelimaca",
       "versions": [
         {
+          "version": "1.1.0",
+          "publishTimestamp": 1797219178,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.3.0-rc.1 <0.4.0"
+          }
+        },
+        {
           "version": "1.0.1",
           "publishTimestamp": 1795101943,
           "source": {
