@@ -58,12 +58,12 @@ you".
 
 ## Install
 
-Requires DSH `>=0.2.2-rc.3 <0.3.0` (verified on 0.2.2-rc.3 and 0.2.2-rc.5). Refresh the page after
-installing.
+Requires DSH `>=0.3.0-rc.1 <0.4.0` (verified on 0.3.0-rc.1); users still on 0.2.x should stay on 1.0.1.
+Restart the DSH app after installing or upgrading.
 
 - **Desktop**: open **Plugins**, choose **Add plugin**, and enter `dsh-project-status`.
 - **npm (CLI)**: `dsh plugin --profile <profile> add dsh-project-status`
-- **GitHub (pinned)**: `dsh plugin --profile <profile> add github:zchiy2k/dsh-project-status#v1.0.1`
+- **GitHub (pinned)**: `dsh plugin --profile <profile> add github:zchiy2k/dsh-project-status#v1.1.0`
   (plain JavaScript, no build step, no `allowBuilds` authorization needed)
 - **Local development**: `dsh plugin --profile <profile> add ./dsh-workspace-status`
 
@@ -88,6 +88,9 @@ installing.
 - Core re-renders can rebuild rows and move injected nodes, so a `MutationObserver` watches the
   sidebar region, re-inserts the block when it is gone, and repaints; three data subscriptions
   recompute the aggregates.
+- 1.1.0 adapts to DSH 0.3, where Session status became its own `uiSession.sessionStatus` service:
+  the plugin reads that service first, falls back to the legacy property on `uiSession`, and rebinds
+  when the service becomes ready after the plugin.
 - Colors come from theme tokens (`--dsw-alias-state-warn-primary`,
   `--dsw-alias-state-success-primary`, `--dsw-alias-hovercard-*`) and follow light/dark themes;
   the spinner stops under reduced motion.

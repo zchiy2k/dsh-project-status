@@ -50,11 +50,11 @@ DSH 默认只在会话行前面显示状态点。项目一多、分组一折叠�
 
 ## 安装
 
-要求 DSH `>=0.2.2-rc.3 <0.3.0`（已在 0.2.2-rc.3 与 0.2.2-rc.5 上验证），安装后刷新页面生效。
+要求 DSH `>=0.3.0-rc.1 <0.4.0`（已在 0.3.0-rc.1 上验证）；仍在 0.2.x 的用户请继续用 1.0.1。安装或升级后重启 DSH 应用。
 
 - **Desktop**：打开**插件**页，点**添加插件**，输入 `dsh-project-status`。
 - **npm（CLI）**：`dsh plugin --profile <profile> add dsh-project-status`
-- **GitHub（锁定版本）**：`dsh plugin --profile <profile> add github:zchiy2k/dsh-project-status#v1.0.1`
+- **GitHub（锁定版本）**：`dsh plugin --profile <profile> add github:zchiy2k/dsh-project-status#v1.1.0`
   （纯 JS，无构建步骤，不需要 `allowBuilds` 授权）
 - **本地开发**：`dsh plugin --profile <profile> add ./dsh-workspace-status`（目录名可自取）
 
@@ -79,6 +79,8 @@ DSH 默认只在会话行前面显示状态点。项目一多、分组一折叠�
   `--dsw-alias-state-success-primary`、`--dsw-alias-hovercard-*`），跟随明暗主题；系统开启
   「减少动态效果」时旋转动画停止。
 - 纯 JavaScript，无构建步骤：npm 包里就是运行时文件。
+- 1.1.0 适配 DSH 0.3：会话状态拆成独立服务 `uiSession.sessionStatus` 后，插件优先读取该服务，
+  并回退到旧版挂在 `uiSession` 上的同名属性；服务晚于插件就绪时会自动换绑。
 
 ## 兼容性与已知限制
 

@@ -274,6 +274,22 @@ window.__ModuleLoader__.load({
       return undefined;
     }
 
+
+    /**
+     * 读取会话状态来源。
+     *
+     * 0.3 起会话状态由独立插件提供为嵌套服务 `uiSession.sessionStatus`，同时仍以属性形式
+     * 挂在 `uiSession` 服务上；两个入口都认：优先嵌套服务，回退到服务属性。
+     * @param ctx - Client 插件上下文。
+     * @returns 可观察的状态来源，尚未就绪时为 undefined。
+     */
+    function statusSource(ctx) {
+      const nested = ctx.get('uiSession.sessionStatus');
+      if (nested !== undefined && typeof nested.getSnapshot === 'function') return nested;
+      const property = ctx.get('uiSession')?.sessionStatus;
+      return typeof property?.getSnapshot === 'function' ? property : undefined;
+    }
+
     /**
      * 聚合一个项目下所有会话的状态。
      *
@@ -318,11 +334,10 @@ window.__ModuleLoader__.load({
     function buildStatuses(ctx) {
       const sessions = ctx.get('sessions');
       const workspaces = ctx.get('workspaces');
-      const uiSession = ctx.get('uiSession');
       const list = sessions?.list?.getSnapshot();
       const workspaceState = workspaces?.list?.getSnapshot();
       if (list === undefined || workspaceState === undefined) return new Map();
-      const statuses = uiSession?.sessionStatus?.getSnapshot();
+      const statuses = statusSource(ctx)?.getSnapshot();
       const archived = new Set(workspaceState.archivedSessionIds ?? []);
       const result = new Map();
       const accounted = new Set();
@@ -364,11 +379,10 @@ window.__ModuleLoader__.load({
     function buildLiveSessions(ctx) {
       const sessions = ctx.get('sessions');
       const workspaces = ctx.get('workspaces');
-      const uiSession = ctx.get('uiSession');
       const list = sessions?.list?.getSnapshot();
       const workspaceState = workspaces?.list?.getSnapshot();
       if (list === undefined || workspaceState === undefined) return [];
-      const statuses = uiSession?.sessionStatus?.getSnapshot();
+      const statuses = statusSource(ctx)?.getSnapshot();
       const archived = new Set(workspaceState.archivedSessionIds ?? []);
       const projectOf = new Map();
       const projects = new Map();
@@ -751,10 +765,28 @@ window.__ModuleLoader__.load({
       });
       observer.observe(document.body, { childList: true, subtree: true });
 
+      // 会话状态来源可能比本插件晚就绪：先绑定当前可用的那份，等嵌套服务出现后再换绑。
+      let boundStatus;
+      let disposeStatus = () => {};
+      const bindStatus = (source) => {
+        if (source === boundStatus) return;
+        disposeStatus();
+        disposeStatus = () => {};
+        boundStatus = source;
+        if (source !== undefined) disposeStatus = track(source, recompute);
+      };
+      bindStatus(statusSource(ctx));
+      const lateBind = ctx.inject(['uiSession.sessionStatus'], (scope) => {
+        scope.effect(() => {
+          bindStatus(statusSource(scope));
+          schedule();
+          return () => {};
+        });
+      });
+
       const disposers = [
         track(ctx.get('sessions')?.list, recompute),
         track(ctx.get('workspaces')?.list, recompute),
-        track(ctx.get('uiSession')?.sessionStatus, recompute),
         track(ctx.get('locale'), recompute),
       ];
 
@@ -763,6 +795,8 @@ window.__ModuleLoader__.load({
         observer.disconnect();
         window.removeEventListener('scroll', onScroll, true);
         if (tipTimer !== 0) clearTimeout(tipTimer);
+        if (lateBind !== undefined && typeof lateBind.dispose === 'function') lateBind.dispose();
+        disposeStatus();
         for (const dispose of disposers) dispose();
         if (frame !== 0) cancelAnimationFrame(frame);
         live.block.remove();
